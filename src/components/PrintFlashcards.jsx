@@ -586,7 +586,8 @@ const fillMissingPinyin = cards => preparePrintCards(cards, async word => {
               <button
                 type="button"
                 onClick={() => setPreviewSide('front')}
-                className={`px-3 py-2 text-sm font-medium transition-colors ${previewSide==='front' ? 'bg-foreground text-background' : 'bg-background text-foreground hover:bg-secondary'}`}
+                aria-pressed={previewSide === 'front'}
+                className={`px-3 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${previewSide==='front' ? 'bg-foreground text-background' : 'bg-background text-foreground hover:bg-secondary'}`}
                 disabled={previewPages.length === 0}
               >
                 Front
@@ -594,8 +595,9 @@ const fillMissingPinyin = cards => preparePrintCards(cards, async word => {
               <button
                 type="button"
                 onClick={() => setPreviewSide('back')}
-                className={`px-3 py-2 text-sm font-medium transition-colors ${previewSide==='back' ? 'bg-foreground text-background' : 'bg-background text-foreground hover:bg-secondary'}`}
-                disabled={!includeBack || previewPages.length === 0}
+                aria-pressed={previewSide === 'back'}
+                className={`px-3 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${previewSide==='back' ? 'bg-foreground text-background' : 'bg-background text-foreground hover:bg-secondary'}`}
+                disabled={previewPages.length === 0}
               >
                 Back
               </button>
@@ -605,6 +607,9 @@ const fillMissingPinyin = cards => preparePrintCards(cards, async word => {
         </div>
 
       </div>
+
+      {previewPages.length === 0 && <p className="text-sm text-muted-foreground mt-3" role="status">Generate a preview to view the front and back of your cards.</p>}
+      {previewPages.length > 0 && previewSide === 'back' && !includeBack && <p className="text-sm text-muted-foreground mt-3" role="status">You’re previewing the backs. Your PDF is still front only. Select “Front + matching backs” above to include backs in the PDF.</p>}
 
       {/* Status Message */}
       {message && (
