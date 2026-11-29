@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+import FamilyPeopleEditor from '../family/FamilyPeopleEditor';
+import { normaliseFamilyPeople, saveFamilyPeople } from '../../../supabase/functions/_shared/familyPeople.js';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '../../context/AuthContext';
 import GeneratedPlanView from '../planner/GeneratedPlanView';
 import { useNavigate } from 'react-router-dom';
 
 export default function PersonaliseFlow({ onComplete }) {
-  const { currentUser } = useAuth();
+  const { currentUser, refreshCurrentUser } = useAuth();
+  const [familyPeople, setFamilyPeople] = useState(() => normaliseFamilyPeople(currentUser?.user_metadata?.family_people));
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({ child_age_band: '', target_language: 'mandarin', speech_level: '', reply_pattern: 'english', child_interests: '', daily_time_commitment: '1-2', words: '' });
@@ -19,6 +22,8 @@ export default function PersonaliseFlow({ onComplete }) {
       const { words, ...profile } = answers;
       const { error: saveError } = await supabase.from('profiles').update(profile).eq('id', currentUser.id);
       if (saveError) throw saveError;
+      await saveFamilyPeople(supabase.auth, familyPeople);
+      await refreshCurrentUser();
       const known = [...new Set(words.split(',').map(w => w.trim()).filter(Boolean))].slice(0, 5);
       if (known.length) {
         const { error: wordError } = await supabase.from('spoken_words').insert(known.map(word => ({ user_id: currentUser.id, word })));
@@ -51,6 +56,7 @@ export default function PersonaliseFlow({ onComplete }) {
         {select('reply_pattern', 'When you use that language, your child usually:', [['english','Replies in English'],['mixes','Mixes languages'],['target','Replies in that language'],['rarely','Does not reply yet']])}
         <label className="block mb-5 text-sm font-medium">What are they interested in? (optional)<input {...field('child_interests')} maxLength={300} placeholder="For example: buses, blueberries, the cat" className="block mt-2 w-full rounded-xl border p-3" /></label>
         {answers.speech_level !== 'not_yet' && <label className="block mb-5 text-sm font-medium">A few words they already say, in any language (optional)<input {...field('words')} maxLength={200} placeholder="For example: bus, 猫, more" className="block mt-2 w-full rounded-xl border p-3" /></label>}
+        <div className="mb-5"><FamilyPeopleEditor value={familyPeople} onChange={setFamilyPeople} disabled={saving} /></div>
         <p className="text-sm mb-5">We will start small. You can change your preferences later.</p>
       </>}
       {error && <p role="alert" className="mb-4 text-red-700 text-sm">{error}</p>}

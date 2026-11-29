@@ -1,5 +1,6 @@
 // src/components/user/Profile.js
 import React, { useState, useEffect } from 'react';
+import FamilyPeopleSettings from '../family/FamilyPeopleSettings';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -512,6 +513,8 @@ const Profile = () => {
           </div>
         )}
       </div>
+
+      <FamilyPeopleSettings />
 
       {renderSubscriptionDetails()}
 
